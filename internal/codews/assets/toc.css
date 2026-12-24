@@ -1,0 +1,352 @@
+/* 飞书文档风格的 Markdown 目录样式，独立拆分以控制 serve.html 体积并复用现有主题变量。 */
+:root {
+  --tocW: 280px;
+  --tocShadow: 0 4px 16px rgba(31, 35, 40, 0.08);
+  --tocBackdrop: rgba(31, 35, 40, 0.28);
+  --tocTrack: rgba(140, 149, 159, 0.25);
+  --tocActiveBg: rgba(9, 105, 218, 0.08);
+  --tocBarMuted: rgba(101, 109, 118, 0.45);
+}
+
+/* 兼容显式暗色主题与系统暗色模式，确保目录面板与浮标在暗色下具备足够对比度。 */
+:root[data-color-mode="dark"] {
+  --bgCanvas: #0d1117;
+  --bgSubtle: #161b22;
+  --bgInset: #010409;
+  --bgOverlay: #161b22;
+  --bgNeutralMuted: rgba(110, 118, 129, 0.28);
+  --bgAccentMuted: rgba(56, 139, 253, 0.16);
+  --borderDefault: #30363d;
+  --borderMuted: #21262d;
+  --fgDefault: #e6edf3;
+  --fgMuted: #8d96a0;
+  --fgSubtle: #6e7681;
+  --accentFg: #58a6ff;
+  --accentEmphasis: #1f6feb;
+  --btnBg: #21262d;
+  --btnBorder: #30363d;
+  --btnHoverBg: #30363d;
+  --shadowFloat: 0 8px 24px rgba(1, 4, 9, 0.6);
+  --tocShadow: 0 6px 20px rgba(0, 0, 0, 0.42);
+  --tocBackdrop: rgba(0, 0, 0, 0.55);
+  --tocTrack: rgba(139, 148, 158, 0.28);
+  --tocActiveBg: rgba(56, 139, 253, 0.16);
+  --tocBarMuted: rgba(139, 148, 158, 0.55);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-color-mode="auto"] {
+    --bgCanvas: #0d1117;
+    --bgSubtle: #161b22;
+    --bgInset: #010409;
+    --bgOverlay: #161b22;
+    --bgNeutralMuted: rgba(110, 118, 129, 0.28);
+    --bgAccentMuted: rgba(56, 139, 253, 0.16);
+    --borderDefault: #30363d;
+    --borderMuted: #21262d;
+    --fgDefault: #e6edf3;
+    --fgMuted: #8d96a0;
+    --fgSubtle: #6e7681;
+    --accentFg: #58a6ff;
+    --accentEmphasis: #1f6feb;
+    --btnBg: #21262d;
+    --btnBorder: #30363d;
+    --btnHoverBg: #30363d;
+    --shadowFloat: 0 8px 24px rgba(1, 4, 9, 0.6);
+    --tocShadow: 0 6px 20px rgba(0, 0, 0, 0.42);
+    --tocBackdrop: rgba(0, 0, 0, 0.55);
+    --tocTrack: rgba(139, 148, 158, 0.28);
+    --tocActiveBg: rgba(56, 139, 253, 0.16);
+    --tocBarMuted: rgba(139, 148, 158, 0.55);
+  }
+}
+
+/* 第三列使用 auto：目录隐藏或非 Markdown 文件时占 0px，不挤压正文阅读宽度。 */
+.body {
+  grid-template-columns: var(--sidebarW) minmax(0, 1fr) auto;
+}
+
+.toc-panel[hidden],
+.toc-fab[hidden],
+.toc-backdrop[hidden] {
+  display: none !important;
+}
+
+.toc-panel {
+  position: relative;
+  width: var(--tocW);
+  height: 100%;
+  min-width: 0;
+  border-left: 1px solid var(--borderMuted);
+  background: var(--bgCanvas);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  z-index: 15;
+}
+
+/* 与左侧文件树拖拽条保持一致的交互视觉，贴左边界便于拉开查看长标题。 */
+.toc-resizer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 8px;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: col-resize;
+  z-index: 5;
+  touch-action: none;
+}
+
+.toc-resizer::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 2px;
+  background: transparent;
+  transition: background-color 0.12s ease;
+}
+
+.toc-resizer:hover::after,
+.toc-resizer:focus-visible::after,
+body.toc-resizing .toc-resizer::after {
+  background: var(--accentEmphasis);
+}
+
+.toc-resizer:focus-visible {
+  outline: none;
+}
+
+body.toc-resizing {
+  cursor: col-resize;
+  user-select: none;
+}
+
+.toc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 10px 10px 16px;
+  border-bottom: 1px solid var(--borderMuted);
+  flex: 0 0 auto;
+}
+
+.toc-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.toc-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fgMuted);
+  letter-spacing: 0.02em;
+}
+
+.toc-count {
+  font: 11px/1 var(--mono);
+  color: var(--fgSubtle);
+  background: var(--bgSubtle);
+  border: 1px solid var(--borderMuted);
+  border-radius: 999px;
+  padding: 2px 6px;
+}
+
+.toc-close-btn {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--fgMuted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex: 0 0 auto;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.toc-close-btn:hover {
+  background: var(--bgNeutralMuted);
+  color: var(--fgDefault);
+}
+
+.toc-close-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+
+.toc-close-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+.toc-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 10px 8px 28px 10px;
+  scrollbar-width: thin;
+}
+
+.toc-list-inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  width: 100%;
+  border-left: 1px solid var(--tocTrack);
+}
+
+.toc-item {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 0 6px 6px 0;
+  background: transparent;
+  color: var(--fgMuted);
+  font: 13px/1.45 var(--font);
+  text-align: left;
+  padding: 5px 8px 5px calc(10px + var(--toc-depth, 0) * 12px);
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.toc-item[data-depth="0"] {
+  color: var(--fgDefault);
+  font-weight: 500;
+}
+
+.toc-item:hover {
+  background: var(--bgNeutralMuted);
+  color: var(--fgDefault);
+}
+
+.toc-item:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+
+.toc-item::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: 5px;
+  bottom: 5px;
+  width: 2px;
+  border-radius: 2px;
+  background: transparent;
+  transition: background-color 0.14s ease;
+}
+
+.toc-item.active {
+  background: var(--tocActiveBg);
+  color: var(--accentFg);
+  font-weight: 600;
+}
+
+.toc-item.active::before {
+  background: var(--accentEmphasis);
+}
+
+/* 收起态悬浮微缩目录触发器：贴右边缘且避开顶部 file-box-head 操作按钮。 */
+.toc-fab {
+  position: fixed;
+  top: calc(var(--headerH) + 124px);
+  right: 14px;
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  padding: 9px 8px;
+  border: 1px solid var(--borderDefault);
+  border-radius: 8px;
+  background: var(--bgOverlay);
+  box-shadow: var(--tocShadow);
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.toc-fab:hover {
+  border-color: var(--accentFg);
+  transform: translateX(-2px);
+}
+
+.toc-fab:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+
+.toc-fab-bar {
+  display: block;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--tocBarMuted);
+  transition: background-color 0.15s ease, width 0.15s ease;
+}
+
+.toc-fab:hover .toc-fab-bar {
+  background: var(--fgMuted);
+}
+
+.toc-fab-bar.active {
+  background: var(--accentEmphasis) !important;
+}
+
+.toc-backdrop {
+  position: fixed;
+  top: var(--headerH);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  background: var(--tocBackdrop);
+}
+
+/* 窄屏下改为右侧抽屉，避免与左侧文件树共同挤压正文宽度。 */
+@media (max-width: 1100px) {
+  .body {
+    grid-template-columns: var(--sidebarW) minmax(0, 1fr);
+  }
+  .toc-panel {
+    position: fixed;
+    top: var(--headerH);
+    right: 0;
+    bottom: 0;
+    height: auto;
+    width: min(280px, 84vw);
+    z-index: 35;
+    box-shadow: var(--shadowFloat);
+  }
+  .toc-resizer {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .toc-fab {
+    top: auto;
+    bottom: 20px;
+    right: 16px;
+  }
+}

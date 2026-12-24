@@ -726,6 +726,7 @@
       .md { padding: 20px 16px; }
       .main-inner { padding: 12px 12px 32px; }
     }
+    /*__CW_TOC_CSS__*/
   </style>
 </head>
 <body>
@@ -754,6 +755,25 @@
       <section class="main">
         <div class="main-inner" id="content"><div class="empty">Loading…</div></div>
       </section>
+      <aside class="toc-panel" id="toc-panel" aria-label="文档目录" hidden>
+        <div class="toc-resizer" id="toc-resizer" role="separator" aria-orientation="vertical" aria-label="调整目录宽度" aria-valuemin="200" aria-valuemax="560" aria-valuenow="280" tabindex="0" title="拖动调整目录宽度，双击重置"></div>
+        <div class="toc-head">
+          <div class="toc-title-wrap">
+            <span class="toc-title">目录</span>
+            <span class="toc-count" id="toc-count">0</span>
+          </div>
+          <button type="button" class="toc-close-btn" id="toc-close" aria-label="收起目录" aria-controls="toc-panel" aria-expanded="false" title="收起目录">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="2.5" width="12" height="11" rx="2"></rect>
+              <line x1="10" y1="2.5" x2="10" y2="13.5"></line>
+              <polyline points="6.2 6 8 8 6.2 10"></polyline>
+            </svg>
+          </button>
+        </div>
+        <nav class="toc-list" id="toc-list" aria-label="文档目录导航"></nav>
+      </aside>
+      <button type="button" class="toc-fab" id="toc-fab" aria-label="展开目录" aria-controls="toc-panel" aria-expanded="false" title="展开目录" hidden></button>
+      <div class="toc-backdrop" id="toc-backdrop" hidden></div>
     </div>
   </div>
 
@@ -2860,6 +2880,7 @@
       const main = document.querySelector(".main");
       const maxScroll = main ? Math.max(main.scrollHeight - main.clientHeight, 0) : 0;
       const scrollRatio = maxScroll > 0 ? main.scrollTop / maxScroll : 0;
+      if (window.__cwToc) window.__cwToc.clear();
       content.innerHTML = '<div class="empty">Loading…</div>';
       if (main && !opts.preserveScroll) {
         main.scrollTop = 0;
@@ -2969,6 +2990,7 @@
           if (nodes.length) {
             await mermaid.run({ nodes });
           }
+          if (window.__cwToc) window.__cwToc.sync($("md-view"), opts);
           return;
         }
 
@@ -2995,6 +3017,7 @@
           requestAnimationFrame(() => {
             const nextMax = Math.max(main.scrollHeight - main.clientHeight, 0);
             main.scrollTop = nextMax * scrollRatio;
+            if (window.__cwToc) window.__cwToc.refreshSpy();
           });
         }
       }
@@ -3413,6 +3436,10 @@
           closePalette();
           return;
         }
+        if (window.__cwToc && window.__cwToc.handleEscape()) {
+          e.preventDefault();
+          return;
+        }
       }
       if (!state.paletteOpen) return;
       if (e.key === "ArrowDown") {
@@ -3497,6 +3524,10 @@
         applyLineSelection();
         return;
       }
+      if (href.startsWith("#") && window.__cwToc && window.__cwToc.scrollToHash(href)) {
+        e.preventDefault();
+        return;
+      }
       let parsed;
       try { parsed = new URL(href, location.origin); } catch (err) { return; }
       if (parsed.origin !== location.origin) return;
@@ -3511,6 +3542,7 @@
 
     loadSidebarW();
     bindSidebarResize();
+    /*__CW_TOC_JS__*/
     boot();
 
   </script>

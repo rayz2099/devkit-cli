@@ -135,3 +135,34 @@ func TestListLanPriority(t *testing.T) {
 	}
 	t.Logf("detected LAN IPs in priority order: %v", ips)
 }
+
+func TestRenderPageIncludesTOC(t *testing.T) {
+	html := RenderPage("demo-repo")
+	// 确保所有模板占位符均已被完整替换，避免运行时样式或脚本缺失。
+	for _, sentinel := range []string{rootSentinel, tocCSSSentinel, tocJSSentinel} {
+		if strings.Contains(html, sentinel) {
+			t.Fatalf("rendered page still contains sentinel %q", sentinel)
+		}
+	}
+	required := []string{
+		`id="toc-panel"`,
+		`id="toc-resizer"`,
+		`id="toc-fab"`,
+		`id="toc-backdrop"`,
+		`id="toc-list"`,
+		`id="toc-close"`,
+		`code-ws.serve.tocOpen.v1`,
+		`code-ws.serve.tocW.v1`,
+		`window.__cwToc`,
+		`.toc-panel`,
+		`.toc-resizer`,
+		`data-color-mode="dark"`,
+		`window.__cwToc.sync`,
+		`window.__cwToc.clear`,
+	}
+	for _, token := range required {
+		if !strings.Contains(html, token) {
+			t.Fatalf("rendered page missing expected TOC token %q", token)
+		}
+	}
+}

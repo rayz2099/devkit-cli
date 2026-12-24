@@ -10,13 +10,26 @@ import (
 //go:embed assets/serve.html
 var servePage string
 
-const rootSentinel = "__CW_ROOT_NAME__"
+//go:embed assets/toc.css
+var tocCSS string
 
-// RenderPage 把目录名填进从 TypeScript 原样导出的页面。不改样式和脚本。
+//go:embed assets/toc.js
+var tocJS string
+
+const (
+	rootSentinel   = "__CW_ROOT_NAME__"
+	tocCSSSentinel = "/*__CW_TOC_CSS__*/"
+	tocJSSentinel  = "/*__CW_TOC_JS__*/"
+)
+
+// RenderPage 装配单页 HTML：注入目录名以及拆分后的目录样式与脚本，避免与工作区文件路径冲突。
 func RenderPage(rootName string) string {
 	js := jsonString(rootName)
 	page := strings.Replace(servePage, `rootName: "`+rootSentinel+`"`, "rootName: "+js, 1)
-	return strings.ReplaceAll(page, rootSentinel, htmlEscape(rootName))
+	page = strings.ReplaceAll(page, rootSentinel, htmlEscape(rootName))
+	page = strings.Replace(page, tocCSSSentinel, tocCSS, 1)
+	page = strings.Replace(page, tocJSSentinel, tocJS, 1)
+	return page
 }
 
 func htmlEscape(s string) string {
