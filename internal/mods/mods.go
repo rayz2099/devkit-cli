@@ -36,6 +36,7 @@ var all = []Mod{
 	{Name: "rclone-cli", Kind: KindGo},
 	{Name: "td-cli", Kind: KindGo},
 	{Name: "tl", Kind: KindJust},
+	{Name: "wifi-cli", Kind: KindGo},
 }
 
 // All 返回名单副本，调用方改不到包内切片。
